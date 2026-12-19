@@ -1021,7 +1021,7 @@ static int imx708_set_frame_length(struct imx708 *imx708, unsigned int val)
 	dev_info(&client->dev,
 			"[5489] frame length in=%u shift %u->%u write=%u ret=%d\n",
 			in, old_shift, imx708->long_exp_shift, val, ret);
-			
+
 	/* The exposure register is scaled by the shift too: rewrite it */
 	if (!ret && imx708->long_exp_shift != old_shift)
 		ret = imx708_set_exposure(imx708, imx708->exposure->val);
