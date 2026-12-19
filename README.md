@@ -35,12 +35,13 @@ on a Raspberry Pi 5, and for testing a fix.
 `imx708.c`, `ccs-pll.h` and `ccs/ccs-regs.h` are identical to `rpi-6.18.y` at `a7f95c2`
 (the last imx708 change, #7605).
 
-Two later commits change `driver/imx708.c`:
+Later commits change `driver/imx708.c`:
 
 - `a6ab2bd` adds `[5489]` debug logs to `imx708_set_exposure()` and
   `imx708_set_frame_length()`.
 - `9988987` rewrites the exposure register in `imx708_set_frame_length()` when the
   shift changes (the second of the two fixes in Dave's reply).
+- A later commit only removes trailing whitespace from a blank line.
 
 The debug logs are only for these tests.
 
@@ -76,11 +77,16 @@ duration changes.
 - With the fix, stepping 0.1 -> 1.5 -> 3.0 -> 1.5 -> 0.1 s (shift 0 -> 1 -> 2 -> 1 -> 0)
   rewrites the exposure at every shift change in both directions (374, 187, 374, 748),
   and all five frames have the same brightness (60.1 to 60.3).
+- Without the fix, the same steps give 60.1, 94.7, 136.0, 94.6 and 60.2, and no
+  exposure write follows any shift change. Coming down from shift 2 to 1 the image
+  is still too bright; back at shift 0 it looks right only because the register
+  still holds the value written at shift 0.
 
 ## Not tested
 
 - imx477 (no hardware here).
-- The unfixed driver with the shift going down.
+- Writing the exposure at a higher shift and then going down (for example, starting
+  at 1.5 s and switching to 0.1 s). Without the fix this should give a darker image.
 - Dave's first fix (computing the shift before the `pm_runtime_get_if_in_use()` check).
   At stream start in these runs, VBLANK was applied before EXPOSURE, so the ordering
   case did not come up.

@@ -71,3 +71,21 @@ Every shift change, up and down, is followed by an exposure write of 748 >> shif
 Reported ExposureTime is 9993 us in every step. The first lines in `dmesg.txt`
 (shift 2->0 at 1374 s) are from stream start: an earlier attempt at this test,
 not kept, had left the shift at 2.
+## Run 5: the same up/down steps without the fix (see updown-unfixed/)
+
+Driver at a6ab2bd (debug logs only, no fix), srcversion 5E2CADE6C0B08479001BD4D.
+Same script and controls as Run 4.
+
+| frame duration | reported FrameDuration | shift | exposure write | image mean |
+|---|---|---|---|---|
+| 0.1 s | 99991 us | 0 | 748 (stream start) | 60.1 |
+| 1.5 s | 1499974 us | 1 | none | 94.7 |
+| 3.0 s | 2999948 us | 2 | none | 136.0 |
+| 1.5 s | 1499974 us | 1 | none | 94.6 |
+| 0.1 s | 99991 us | 0 | none | 60.2 |
+
+No exposure write follows any shift change, so the register holds 748 for the
+whole run and the effective exposure is 748, 1496, 2992, 1496 and 748 lines.
+Coming down from shift 2 to 1 the image is still too bright. Back at shift 0 it
+looks right only because the register still holds the value written at shift 0.
+Reported ExposureTime is 9993 us in every step.
