@@ -1,0 +1,21 @@
+[  400.207840] imx708 11-001a: [5489] frame length in=7484 shift 1->0 write=7484 ret=0
+[  400.207996] imx708 11-001a: [5489] exposure lines=748 shift=0 write=748 ret=0
+[  402.322861] imx708 11-001a: [5489] frame length in=59877 shift 0->0 write=59877 ret=0
+[  412.122738] imx708 11-001a: [5489] frame length in=112268 shift 0->1 write=56134 ret=0
+[  722.427803] imx708 11-001a: [5489] frame length in=2494 shift 1->0 write=2494 ret=0
+[  722.427960] imx708 11-001a: [5489] exposure lines=66 shift=0 write=66 ret=0
+[  722.467069] imx708 11-001a: [5489] exposure lines=1640 shift=0 write=1640 ret=0
+[  722.500394] imx708 11-001a: [5489] exposure lines=1668 shift=0 write=1668 ret=0
+[  722.533716] imx708 11-001a: [5489] exposure lines=1654 shift=0 write=1654 ret=0
+[  722.567031] imx708 11-001a: [5489] exposure lines=1634 shift=0 write=1634 ret=0
+[  722.600373] imx708 11-001a: [5489] exposure lines=1676 shift=0 write=1676 ret=0
+[  722.667029] imx708 11-001a: [5489] exposure lines=1686 shift=0 write=1686 ret=0
+[  722.700336] imx708 11-001a: [5489] exposure lines=1686 shift=0 write=1686 ret=0
+[  722.733658] imx708 11-001a: [5489] exposure lines=1682 shift=0 write=1682 ret=0
+[  722.766976] imx708 11-001a: [5489] exposure lines=1696 shift=0 write=1696 ret=0
+[  722.833634] imx708 11-001a: [5489] exposure lines=1714 shift=0 write=1714 ret=0
+[  722.866940] imx708 11-001a: [5489] exposure lines=1734 shift=0 write=1734 ret=0
+[  722.900257] imx708 11-001a: [5489] exposure lines=1752 shift=0 write=1752 ret=0
+[  722.966901] imx708 11-001a: [5489] exposure lines=1772 shift=0 write=1772 ret=0
+[  723.033553] imx708 11-001a: [5489] exposure lines=1788 shift=0 write=1788 ret=0
+[  725.399395] imx708 11-001a: [5489] exposure lines=1804 shift=0 write=1804 ret=0
