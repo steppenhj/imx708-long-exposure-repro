@@ -102,3 +102,17 @@ duration changes.
   uses a fixed 10 ms exposure.
 
 ## Scripts
+
+- `scripts/5489_repro.py`: 0.1 s -> 1.5 s while streaming.
+- `scripts/5489_photos.py`: 0.1, 0.8 and 1.5 s; saves one image each and `compare.jpg`.
+- `scripts/5489_updown.py`: 0.1 -> 1.5 -> 3.0 -> 1.5 -> 0.1 s; waits for each frame
+  duration to take effect before capturing.
+
+## Note
+
+An AI assistant (Claude) was used while working on this. The bug was reproduced and the
+fix verified on the hardware above.
+
+## License
+
+Driver sources are GPL-2.0, taken from raspberrypi/linux.
