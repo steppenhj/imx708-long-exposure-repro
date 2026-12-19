@@ -954,26 +954,15 @@ static int imx708_open(struct v4l2_subdev *sd, struct v4l2_subdev_fh *fh)
 
 static int imx708_set_exposure(struct imx708 *imx708, unsigned int val)
 {
-	struct i2c_client *client = v4l2_get_subdevdata(&imx708->sd);
-	unsigned int reg_val;
-	int ret;
-
 	val = max(val, imx708->mode->exposure_lines_min);
 	val -= val % imx708->mode->exposure_lines_step;
-
-	reg_val = val >> imx708->long_exp_shift;
 
 	/*
 	 * In HDR mode this will set the longest exposure. The sensor
 	 * will automatically divide the medium and short ones by 4,16.
 	 */
-	ret = cci_write(imx708->cci, IMX708_REG_EXPOSURE, reg_val, NULL);
-
-	dev_info(&client->dev,
-		"[5489] exposure lines=%u shift=%u write=%u ret=%d\n",
-		val, imx708->long_exp_shift, reg_val, ret);
-
-	return ret;
+	return cci_write(imx708->cci, IMX708_REG_EXPOSURE,
+			 val >> imx708->long_exp_shift, NULL);
 }
 
 static void imx708_adjust_exposure_range(struct imx708 *imx708,
@@ -1001,10 +990,7 @@ static int imx708_set_analogue_gain(struct imx708 *imx708, unsigned int val)
 
 static int imx708_set_frame_length(struct imx708 *imx708, unsigned int val)
 {
-	struct i2c_client *client = v4l2_get_subdevdata(&imx708->sd);
-
 	unsigned int old_shift = imx708->long_exp_shift;
-	unsigned int in = val;
 	int ret = 0;
 
 	imx708->long_exp_shift = 0;
@@ -1017,10 +1003,6 @@ static int imx708_set_frame_length(struct imx708 *imx708, unsigned int val)
 	cci_write(imx708->cci, IMX708_REG_FRAME_LENGTH, val, &ret);
 	cci_write(imx708->cci, IMX708_LONG_EXP_SHIFT_REG,
 		  imx708->long_exp_shift, &ret);
-
-	dev_info(&client->dev,
-			"[5489] frame length in=%u shift %u->%u write=%u ret=%d\n",
-			in, old_shift, imx708->long_exp_shift, val, ret);
 
 	/* The exposure register is scaled by the shift too: rewrite it */
 	if (!ret && imx708->long_exp_shift != old_shift)

@@ -1,0 +1,5 @@
+1_0.1s: mean=63.9 frame_us=99991 exposure_us=9993
+2_1.5s: mean=64.0 frame_us=1499974 exposure_us=9993
+3_3.0s: mean=64.1 frame_us=2999948 exposure_us=9993
+4_1.5s: mean=64.1 frame_us=1499974 exposure_us=9993
+5_0.1s: mean=64.2 frame_us=99991 exposure_us=9993
