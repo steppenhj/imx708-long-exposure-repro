@@ -3,7 +3,7 @@
 Notes and scripts for reproducing
 [raspberrypi/linux#5489](https://github.com/raspberrypi/linux/issues/5489)
 ("imx477 and imx708: changing long exposure shift doesn't rewrite exposure register")
-on a Raspberry Pi 5.
+on a Raspberry Pi 5, and for testing a fix.
 
 ## The issue
 
@@ -11,7 +11,7 @@ on a Raspberry Pi 5.
   long exposure shift (`0x3100`).
 - `imx708_set_frame_length()` recomputes the shift when `V4L2_CID_VBLANK` changes,
   but the exposure register is not rewritten with the new shift.
-- If only VBLANK crosses the `0xFFFF` boundary, the effective exposure should be off
+- If only VBLANK crosses the `0xFFFF` boundary, the effective exposure is off
   by 2x per shift step.
 - Background: Dave Stevenson's reply on the imx258 long exposure patch
   ([linux-media, 2023-06-02](https://lore.kernel.org/all/20230530173000.3060865-15-dave.stevenson@raspberrypi.com/)).
@@ -30,24 +30,67 @@ on a Raspberry Pi 5.
 
 ## Driver source
 
-`driver/` holds the in-tree imx708 driver, unmodified, from raspberrypi/linux commit
-`5eafcb4f` (the commit named in the 6.18.65 package changelog).
+`driver/` starts as the in-tree imx708 driver, unmodified, from raspberrypi/linux commit
+`5eafcb4f` (the commit named in the 6.18.65 package changelog), committed here as `c3587a9`.
 `imx708.c`, `ccs-pll.h` and `ccs/ccs-regs.h` are identical to `rpi-6.18.y` at `a7f95c2`
 (the last imx708 change, #7605).
 
-## Plan
+Two later commits change `driver/imx708.c`:
 
-1. Add debug logs: control order, frame length / shift writes, exposure writes.
-2. Keep exposure at 10 ms and switch frame duration between 0.1 s and 1.0 s
-   (shift 0 ↔ 1) while streaming; compare raw frame brightness and the logs.
-   In the 1536x864 mode the line time is ~9.21 µs (120.13 fps at 864 + 40 lines),
-   so a 0xFFFF frame length is ~0.60 s.
-3. Check the stream-start case (VBLANK vs EXPOSURE order).
-4. Test the fix suggested in the issue.
+- `a6ab2bd` adds `[5489]` debug logs to `imx708_set_exposure()` and
+  `imx708_set_frame_length()`.
+- `9988987` rewrites the exposure register in `imx708_set_frame_length()` when the
+  shift changes (the second of the two fixes in Dave's reply).
 
-## Status
+The debug logs are only for these tests.
 
-Work in progress. Baseline only; nothing reproduced yet.
+## Build and load
+
+Needs the kernel headers for the running kernel.
+
+```
+cd driver
+make
+sudo mkdir -p /lib/modules/$(uname -r)/updates
+sudo cp imx708.ko /lib/modules/$(uname -r)/updates/
+echo "override imx708 * updates" | sudo tee /etc/depmod.d/imx708-override.conf
+sudo depmod -a
+sudo reboot
+```
+
+After the reboot, `cat /sys/module/imx708/srcversion` should match
+`modinfo -F srcversion driver/imx708.ko`.
+
+## Results (2026-12-19)
+
+Logs, images and tables are in [results/2026-12-19/notes.md](results/2026-12-19/notes.md).
+All runs use the 2304x1296 mode with the exposure fixed at 10 ms; only the frame
+duration changes.
+
+- Reproduced. Going from a 0.1 s to a 1.5 s frame changes the shift from 0 to 1, and
+  the exposure register is not rewritten. The image gets brighter (mean 61.0 -> 95.5)
+  while libcamera still reports an exposure of 9993 us.
+- Control: a 0.8 s frame keeps shift 0, and the brightness does not change (61.0).
+- With the fix, the exposure register is rewritten right after the shift change
+  (748 -> 374 lines), and the 0.1, 0.8 and 1.5 s frames have the same brightness (60.4).
+- With the fix, stepping 0.1 -> 1.5 -> 3.0 -> 1.5 -> 0.1 s (shift 0 -> 1 -> 2 -> 1 -> 0)
+  rewrites the exposure at every shift change in both directions (374, 187, 374, 748),
+  and all five frames have the same brightness (60.1 to 60.3).
+
+## Not tested
+
+- imx477 (no hardware here).
+- The unfixed driver with the shift going down.
+- Dave's first fix (computing the shift before the `pm_runtime_get_if_in_use()` check).
+  At stream start in these runs, VBLANK was applied before EXPOSURE, so the ordering
+  case did not come up.
+
+## Scripts
+
+- `scripts/5489_repro.py`: 0.1 s -> 1.5 s while streaming.
+- `scripts/5489_photos.py`: 0.1, 0.8 and 1.5 s; saves one image each and `compare.jpg`.
+- `scripts/5489_updown.py`: 0.1 -> 1.5 -> 3.0 -> 1.5 -> 0.1 s; waits for each frame
+  duration to take effect before capturing.
 
 ## License
 
