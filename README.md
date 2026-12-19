@@ -5,6 +5,9 @@ Notes and scripts for reproducing
 ("imx477 and imx708: changing long exposure shift doesn't rewrite exposure register")
 on a Raspberry Pi 5, and for testing a fix.
 
+The fix is submitted as
+[raspberrypi/linux#7876](https://github.com/raspberrypi/linux/pull/7876).
+
 ## The issue
 
 - Frame length (`0x0340`) and exposure (`0x0202`) are 16-bit registers, extended by a
@@ -40,10 +43,12 @@ Later commits change `driver/imx708.c`:
 - `a6ab2bd` adds `[5489]` debug logs to `imx708_set_exposure()` and
   `imx708_set_frame_length()`.
 - `9988987` rewrites the exposure register in `imx708_set_frame_length()` when the
-  shift changes (the second of the two fixes in Dave's reply).
-- A later commit only removes trailing whitespace from a blank line.
+  shift changes (the second of the two fixes in Dave Stevenson's reply).
+- `ea453f2` only removes trailing whitespace from a blank line.
+- `697d2b8` drops the debug logs again, leaving only the fix.
 
-The debug logs are only for these tests.
+`driver/imx708.c` is now the upstream source plus the fix, the same file as in the pull
+request. Check out `ea453f2` to build the version with the `[5489]` debug logs.
 
 ## Build and load
 
@@ -81,23 +86,19 @@ duration changes.
   exposure write follows any shift change. Coming down from shift 2 to 1 the image
   is still too bright; back at shift 0 it looks right only because the register
   still holds the value written at shift 0.
+- With exactly the patch in the pull request (no debug logs), the same steps give
+  63.9 to 64.2. The camera was moved between this run and the ones above.
 
 ## Not tested
 
 - imx477 (no hardware here).
 - Writing the exposure at a higher shift and then going down (for example, starting
   at 1.5 s and switching to 0.1 s). Without the fix this should give a darker image.
-- Dave's first fix (computing the shift before the `pm_runtime_get_if_in_use()` check).
-  At stream start in these runs, VBLANK was applied before EXPOSURE, so the ordering
-  case did not come up.
+- The first fix in Dave Stevenson's reply (computing the shift before the
+  `pm_runtime_get_if_in_use()` check). At stream start in these runs, VBLANK was applied
+  before EXPOSURE, so the ordering case did not come up.
+- Real long exposures (an exposure time above about 0.88 s set together with the frame
+  duration, e.g. `rpicam-still --shutter 2000000`), and auto exposure. Every run here
+  uses a fixed 10 ms exposure.
 
 ## Scripts
-
-- `scripts/5489_repro.py`: 0.1 s -> 1.5 s while streaming.
-- `scripts/5489_photos.py`: 0.1, 0.8 and 1.5 s; saves one image each and `compare.jpg`.
-- `scripts/5489_updown.py`: 0.1 -> 1.5 -> 3.0 -> 1.5 -> 0.1 s; waits for each frame
-  duration to take effect before capturing.
-
-## License
-
-Driver sources are GPL-2.0, taken from raspberrypi/linux.

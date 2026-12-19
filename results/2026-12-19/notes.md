@@ -89,3 +89,21 @@ whole run and the effective exposure is 748, 1496, 2992, 1496 and 748 lines.
 Coming down from shift 2 to 1 the image is still too bright. Back at shift 0 it
 looks right only because the register still holds the value written at shift 0.
 Reported ExposureTime is 9993 us in every step.
+
+## Run 6: the patch as sent, scripts/5489_updown.py (see updown-final/)
+
+Driver at 697d2b8 (upstream source plus the fix only, no debug logs), the same
+file as in raspberrypi/linux#7876. srcversion FD7221475CC8C369637406C.
+
+| frame duration | reported FrameDuration | image mean |
+|---|---|---|
+| 0.1 s | 99991 us | 63.9 |
+| 1.5 s | 1499974 us | 64.0 |
+| 3.0 s | 2999948 us | 64.1 |
+| 1.5 s | 1499974 us | 64.1 |
+| 0.1 s | 99991 us | 64.2 |
+
+There are no `[5489]` lines in dmesg because the logs are gone. The camera was
+moved between Run 5 and this run, so compare the five frames with each other.
+A first attempt with the camera facing the floor gave 8.7 to 8.8 for all five
+frames; those images were overwritten.
